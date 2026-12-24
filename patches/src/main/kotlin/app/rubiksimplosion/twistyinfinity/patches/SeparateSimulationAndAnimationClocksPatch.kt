@@ -80,7 +80,7 @@ private val VISUAL_CLOCK_CAP_SITES = listOf(
 @Suppress("unused")
 val separateSimulationAndAnimationClocks = patch(
     name = "Separate simulation and animation clocks (1x visual cap)",
-    description = "Caps visual-time advancement at 1x across the core and extended cube update paths while preserving the game's full simulation speed, solve cadence, scoring, rewards, and prestige progression.",
+    description = "Preserves full simulation time while capping visual-time advancement at 1x across core, special-cube, and render update paths.",
     default = true
 ) {
     compatibleWith(TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY)
