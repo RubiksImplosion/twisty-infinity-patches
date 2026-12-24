@@ -74,7 +74,10 @@ private val VISUAL_CLOCK_CAP_SITES = listOf(
     // Additional visual/draw parameter caps consumed by the render path.
     VisualClockCapSite(0xA7801C, 0x1E661002, 0x1E6E1002, "Visual transform parameter cap"),
     VisualClockCapSite(0xA8CE60, 0x1E661003, 0x1E6E1003, "Frame visual parameter cap"),
-    VisualClockCapSite(0xA93630, 0x1E661008, 0x1E6E1008, "Per-tier frame visual parameter cap")
+    VisualClockCapSite(0xA93630, 0x1E661008, 0x1E6E1008, "Per-tier frame visual parameter cap"),
+    // Draw look-ahead: d9 contains 16.0 but is reused elsewhere in this frame loop.
+    // d11 was initialized to 1.0, so change only the FMINNM source register.
+    VisualClockCapSite(0xA94C90, 0x1E697800, 0x1E6B7800, "Frame draw look-ahead cap (d9 -> d11)")
 )
 
 @Suppress("unused")
@@ -123,6 +126,58 @@ val separateSimulationAndAnimationClocks = patch(
         VISUAL_CLOCK_CAP_SITES.forEach { site ->
             output.putInt(site.offset, site.replacementInstruction)
         }
+
+        libraryFile.writeBytes(patched)
+    }
+}
+
+
+/*
+ * Optional event-driven mode workaround. The original instruction rewrites the
+ * visual phase offset on solve completion. Disabling that reset may prevent
+ * rapid solve cycles from repeatedly snapping the displayed cube, but it can
+ * also leave displayed colors behind the authoritative scramble state.
+ * Keep disabled by default until separately tested on-device.
+ */
+private val VISUAL_RESET_INSTRUCTION = VisualClockCapSite(
+    offset = 0xB211F0,
+    expectedInstruction = 0xFC357901.toInt(),
+    replacementInstruction = 0xD503201F.toInt(),
+    description = "Event-driven solve visual phase reset"
+)
+
+@Suppress("unused")
+val stopSolveAnimationResets = patch(
+    name = "Stop solve animation resets (experimental)",
+    description = "Prevents the visual phase offset from resetting at each completed solve. May cause displayed cube colors to lag behind the actual scramble state.",
+    default = false
+) {
+    compatibleWith(TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY)
+
+    execute {
+        val libraryPaths = listApkEntries(ARM64_LIBRARY_DIRECTORY)
+            .filter { it.startsWith(ARM64_LIBRARY_PREFIX) && it.endsWith(".so") }
+
+        check(libraryPaths.size == 1) {
+            "Expected exactly one ARM64 libproto*.so library, found: $libraryPaths"
+        }
+
+        val libraryFile = resourceFile(libraryPaths.single())
+        val original = libraryFile.readBytes()
+        val input = ByteBuffer.wrap(original).order(ByteOrder.LITTLE_ENDIAN)
+        val site = VISUAL_RESET_INSTRUCTION
+
+        check(site.offset + 4 <= original.size) {
+            "Visual reset site is outside the native library."
+        }
+        check(input.getInt(site.offset) == site.expectedInstruction) {
+            "Unexpected instruction at 0x${site.offset.toString(16)}. " +
+                "The game library may have changed or this patch was already applied."
+        }
+
+        val patched = original.copyOf()
+        ByteBuffer.wrap(patched).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(site.offset, site.replacementInstruction)
 
         libraryFile.writeBytes(patched)
     }
