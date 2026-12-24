@@ -29,7 +29,7 @@ val markPatchedVersion = patch(
         val original = file.readText(Charsets.UTF_8)
 
         // Match the version entry inside the English locale only.
-        val pattern = Regex("""(?s)("en"\s*:\\s*\\{.*?"version"\\s*:\\s*")([^"]*)(")""")
+        val pattern = Regex("""(?s)("en"\s*:\s*\{.*?"version"\s*:\s*")([^"]*)(")""")
         val match = pattern.find(original)
             ?: error("Twisty Infinity English version entry was not found.")
 
