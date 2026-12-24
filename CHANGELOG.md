@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-24)
+
+### ✨ New Features
+
+* Add base-speed clamp for special cube rotation boosts ([155ca84](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/155ca84adecb69e427f7b3ca40c687ea8a7109b9))
+
 ## [1.0.0-dev.5](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-24)
 
 ### 🐛 Bug Fixes

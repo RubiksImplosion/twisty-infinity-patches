@@ -1,7 +1,34 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.0-dev.5",
+  "version": "1.0.0-dev.6",
   "patches": [
+    {
+      "name": "Lock Universe and Singularity rotation boosts to base (experimental)",
+      "description": "Neutralizes the Universe Cube per-upgrade speed multiplier and Singularity diameter-based rotation exponent. Special-cube progression and solve-linked rewards may slow down.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "net.vasrakgames.twistyinfinity",
+          "name": "Twisty Infinity",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#A1A37F",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "0.6.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Lock cube animation to base speed (previous implementation)",
       "description": "Reproduces the earlier ARM64 instruction substitutions for tier, main, and pooled cube animations. Experimental for version 0.6.1.",
