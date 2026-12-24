@@ -196,9 +196,9 @@ private fun findAnimationInstructionPatches(data: ByteArray): List<AnimationInst
 
 @Suppress("unused")
 val lockCubeAnimationToBaseSpeed = patch(
-    name = "Lock cube animation to base speed (previous implementation)",
-    description = "Reproduces the earlier ARM64 instruction substitutions for tier, main, and pooled cube animations. Experimental for version 0.6.1.",
-    default = true
+    name = "Legacy: lock cube animation to base speed",
+    description = "Deprecated legacy implementation. Replaced by the separate simulation and animation clocks patch; do not enable alongside it.",
+    default = false
 ) {
     compatibleWith(TWISTY_INFINITY_ANIMATION_COMPATIBILITY)
 
