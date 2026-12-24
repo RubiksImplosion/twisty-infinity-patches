@@ -19,11 +19,11 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0-dev.6](https://github.com/RubiksImplosion/twisty-infinity-patches/releases/tag/v1.0.0-dev.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.7](https://github.com/RubiksImplosion/twisty-infinity-patches/releases/tag/v1.0.0-dev.7)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Twisty Infinity**](PATCHES.md#twisty-infinity-netvasrakgamestwistyinfinity) | 4 | `0.6.1` | [`net.vasrakgames.twistyinfinity`](https://play.google.com/store/apps/details?id=net.vasrakgames.twistyinfinity) |
+| 1 | [**Twisty Infinity**](PATCHES.md#twisty-infinity-netvasrakgamestwistyinfinity) | 6 | `0.6.1` | [`net.vasrakgames.twistyinfinity`](https://play.google.com/store/apps/details?id=net.vasrakgames.twistyinfinity) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

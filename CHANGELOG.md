@@ -1,3 +1,15 @@
+## [1.0.0-dev.7](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-24)
+
+### ✨ New Features
+
+* separate simulation and animation clocks ([4834cc9](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/4834cc96569f361b3eb151eba799aae8ae55d86f))
+
+### 🐛 Bug Fixes
+
+* cache Gradle dependencies in release workflow ([c197179](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/c19717974dc5ffe0432ab94a876a94097d45c6ad))
+* include draw look-ahead cap and isolated reset experiment ([9a7827c](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/9a7827c6045c9eab03e6c27520586783c9fee32c))
+* validate the draw look-ahead register substitution ([2e9552c](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/2e9552cba5965f05a4ebe5459e8f70c8f54a5c77))
+
 ## [1.0.0-dev.6](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-24)
 
 ### ✨ New Features

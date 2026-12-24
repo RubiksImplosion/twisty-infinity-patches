@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.6** (`dev`) · **4 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.7** (`dev`) · **6 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,9 +10,11 @@
 
 | Patch | Details |
 |---|---|
-| **Lock Universe and Singularity rotation boosts to base (experimental)** | Neutralizes the Universe Cube per-upgrade speed multiplier and Singularity diameter-based rotation exponent. Special-cube progression and solve-linked rewards may slow down. |
-| **Lock cube animation to base speed (previous implementation)** | Reproduces the earlier ARM64 instruction substitutions for tier, main, and pooled cube animations. Experimental for version 0.6.1. |
+| **Legacy: lock Universe and Singularity rotation boosts** | Deprecated legacy implementation. This changes progression speed through balance values; replaced by the separate simulation and animation clocks patch. |
+| **Legacy: lock cube animation to base speed** | Deprecated legacy implementation. Replaced by the separate simulation and animation clocks patch; do not enable alongside it. |
+| **Legacy: synchronize cube state to animation speed** | Deprecated legacy implementation. This changes actual simulation progression and slows solves; replaced by the separate simulation and animation clocks patch. |
 | **Mark patched version** | Adds a Patched suffix to the English version label in Settings. |
-| **Synchronize cube state to base animation speed (experimental)** | Clamps the ten-tier logical cube progression loop to 1.0x so cube colors stay aligned with the slowed visual turns. Solve-linked rewards may accrue more slowly. |
+| **Separate simulation and animation clocks (1x visual cap)** | Preserves full simulation time while capping visual-time advancement at 1x across core, special-cube, and render update paths. |
+| **Stop solve animation resets (experimental)** | Prevents the visual phase offset from resetting at each completed solve. May cause displayed cube colors to lag behind the actual scramble state. |
 
 ---
