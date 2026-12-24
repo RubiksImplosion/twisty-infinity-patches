@@ -44,9 +44,9 @@ private fun replaceBalanceNumber(
 
 @Suppress("unused")
 val lockUniverseAndSingularityRotationBoostsToBase = patch(
-    name = "Lock Universe and Singularity rotation boosts to base (experimental)",
-    description = "Neutralizes the Universe Cube per-upgrade speed multiplier and Singularity diameter-based rotation exponent. Special-cube progression and solve-linked rewards may slow down.",
-    default = true
+    name = "Legacy: lock Universe and Singularity rotation boosts",
+    description = "Deprecated legacy implementation. This changes progression speed through balance values; replaced by the separate simulation and animation clocks patch.",
+    default = false
 ) {
     compatibleWith(TWISTY_INFINITY_SPECIAL_CUBE_SPEED_COMPATIBILITY)
 
