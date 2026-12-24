@@ -63,9 +63,9 @@ private fun branchTarget(instruction: Int, instructionOffset: Int): Int? {
 
 @Suppress("unused")
 val synchronizeCubeStateToBaseAnimationSpeed = patch(
-    name = "Synchronize cube state to base animation speed (experimental)",
-    description = "Clamps the ten-tier logical cube progression loop to 1.0x so cube colors stay aligned with the slowed visual turns. Solve-linked rewards may accrue more slowly.",
-    default = true
+    name = "Legacy: synchronize cube state to animation speed",
+    description = "Deprecated legacy implementation. This changes actual simulation progression and slows solves; replaced by the separate simulation and animation clocks patch.",
+    default = false
 ) {
     compatibleWith(TWISTY_INFINITY_LOGICAL_SPEED_COMPATIBILITY)
 
