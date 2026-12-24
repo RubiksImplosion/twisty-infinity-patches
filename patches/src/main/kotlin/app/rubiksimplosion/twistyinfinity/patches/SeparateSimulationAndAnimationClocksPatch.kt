@@ -116,8 +116,15 @@ val separateSimulationAndAnimationClocks = patch(
                     "found 0x${input.getInt(site.offset).toUInt().toString(16)}. " +
                     "The game library may have changed."
             }
-            check(site.replacementInstruction == (site.expectedInstruction xor 0x00080000)) {
-                "Invalid 16x-to-1x instruction encoding at 0x${site.offset.toString(16)}."
+            val immediateCapReplacement =
+                site.replacementInstruction == (site.expectedInstruction xor 0x00080000)
+            val drawLookAheadReplacement =
+                site.offset == 0xA94C90 &&
+                    site.expectedInstruction == 0x1E697800 &&
+                    site.replacementInstruction == 0x1E6B7800
+
+            check(immediateCapReplacement || drawLookAheadReplacement) {
+                "Invalid visual clock instruction substitution at 0x${site.offset.toString(16)}."
             }
         }
 
