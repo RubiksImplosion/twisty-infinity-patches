@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.rubiksimplosion.twistyinfinity"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
-        contact = "na"
-        website = "na"
+        name = "Twisty Infinity Accessibility Patches"
+        description = "Accessibility and quality-of-life patches for Twisty Infinity"
+        source = "https://github.com/RubiksImplosion/twisty-infinity-patches"
+        author = "RubiksImplosion"
+        contact = "https://github.com/RubiksImplosion"
+        website = "https://github.com/RubiksImplosion/twisty-infinity-patches"
         license = "GPLv3"
     }
 }

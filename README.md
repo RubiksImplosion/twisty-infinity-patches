@@ -1,16 +1,16 @@
-# 👋🧩 Morphe Patches template
+# 🧩 Twisty Infinity Accessibility Patches
 
-Template repository for Morphe Patches.
+Accessibility and quality-of-life patches for Twisty Infinity.
 
 ## ❓ About
 
-Patches for apps I like.
+Morphe patches for Twisty Infinity.
 
-<!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
+
 
 ### How to use these patches
 
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/xyz-user/xyz-patches
+Click the button below, or manually add this repo url to Morphe Manager: https://github.com/RubiksImplosion/twisty-infinity-patches
 
 <a href="https://morphe.software/add-source?github=xyz-user/xyz-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
@@ -147,4 +147,4 @@ See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation
 
 ## 📜 License
 
-UserXYZ Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+Twisty Infinity Accessibility Patches are licensed under the [GNU General Public License v3.0](LICENSE)
