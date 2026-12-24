@@ -1,3 +1,9 @@
+## [1.0.0-dev.2](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* Extract existing localization asset before reading ([8c4c620](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/8c4c620c2b666997df962317463d96ee240038ab))
+
 ## 1.0.0-dev.1 (2026-12-24)
 
 ### ✨ New Features
