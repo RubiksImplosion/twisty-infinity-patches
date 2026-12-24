@@ -1,3 +1,9 @@
+## [1.0.0-dev.5](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* Limit base-speed synchronization to cube state loop ([18206f2](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/18206f226deec078acae8b7bca389638b3b614b5))
+
 ## [1.0.0-dev.4](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-24)
 
 ### ✨ New Features

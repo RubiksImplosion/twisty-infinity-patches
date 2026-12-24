@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.0-dev.4",
+  "version": "1.0.0-dev.5",
   "patches": [
     {
       "name": "Lock cube animation to base speed (previous implementation)",
@@ -58,7 +58,7 @@
     },
     {
       "name": "Synchronize cube state to base animation speed (experimental)",
-      "description": "Also clamps logical cube progression to 1.0x so colors and turns stay synchronized. May reduce solve-linked rewards; experimental.",
+      "description": "Clamps the ten-tier logical cube progression loop to 1.0x so cube colors stay aligned with the slowed visual turns. Solve-linked rewards may accrue more slowly.",
       "default": true,
       "category": null,
       "compatiblePackages": [
