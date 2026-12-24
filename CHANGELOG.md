@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-24)
+
+### ✨ New Features
+
+* Add previous ARM64 cube animation speed patch ([56f7949](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/56f79499cbcb0c5c27b058d143c285315e581826))
+
 ## [1.0.0-dev.2](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-24)
 
 ### 🐛 Bug Fixes

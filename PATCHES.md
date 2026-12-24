@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.2** (`dev`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.3** (`dev`) · **2 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,6 +10,7 @@
 
 | Patch | Details |
 |---|---|
+| **Lock cube animation to base speed (previous implementation)** | Reproduces the earlier ARM64 instruction substitutions for tier, main, and pooled cube animations. Experimental for version 0.6.1. |
 | **Mark patched version** | Adds a Patched suffix to the English version label in Settings. |
 
 ---
