@@ -12,7 +12,7 @@ Morphe patches for Twisty Infinity.
 
 Click the button below, or manually add this repo url to Morphe Manager: https://github.com/RubiksImplosion/twisty-infinity-patches
 
-<a href="https://morphe.software/add-source?github=xyz-user/xyz-patches">
+<a href="https://morphe.software/add-source?github=RubiksImplosion/twisty-infinity-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
