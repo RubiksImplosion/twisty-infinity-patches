@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T19:40:19",
-  "description": "## [1.0.0-dev.5](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* Limit base-speed synchronization to cube state loop ([18206f2](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/18206f226deec078acae8b7bca389638b3b614b5))",
-  "download_url": "https://github.com/RubiksImplosion/twisty-infinity-patches/releases/download/v1.0.0-dev.5/patches-1.0.0-dev.5.mpp",
+  "created_at": "2026-12-24T20:02:56",
+  "description": "## [1.0.0-dev.6](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-24)\n\n### ✨ New Features\n\n* Add base-speed clamp for special cube rotation boosts ([155ca84](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/155ca84adecb69e427f7b3ca40c687ea8a7109b9))",
+  "download_url": "https://github.com/RubiksImplosion/twisty-infinity-patches/releases/download/v1.0.0-dev.6/patches-1.0.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.5"
+  "version": "1.0.0-dev.6"
 }
