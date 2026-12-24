@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-24)
+
+### ✨ New Features
+
+* Add experimental base-speed logical progression patch ([9f54b76](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/9f54b768e6386f0f0de285b29e2b9fd309476944))
+
 ## [1.0.0-dev.3](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-24)
 
 ### ✨ New Features
