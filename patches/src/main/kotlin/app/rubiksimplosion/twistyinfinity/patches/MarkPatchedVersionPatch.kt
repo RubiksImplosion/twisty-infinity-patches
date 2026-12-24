@@ -25,7 +25,7 @@ val markPatchedVersion = patch(
     compatibleWith(TWISTY_INFINITY_COMPATIBILITY)
 
     execute {
-        val file = resourceFile("assets/mods/lang/strings.i18n", false)
+        val file = resourceFile("assets/mods/lang/strings.i18n")
         val original = file.readText(Charsets.UTF_8)
 
         // Match the version entry inside the English locale only.
