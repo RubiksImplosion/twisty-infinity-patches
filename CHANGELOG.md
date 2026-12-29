@@ -1,3 +1,9 @@
+## [1.0.0-dev.8](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-29)
+
+### 🚀 Updated App Support
+
+* add Twisty Infinity 0.7.0 support ([67b37dc](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/67b37dcf008cf894c23f8efd77395d29498a29e8))
+
 ## [1.0.0-dev.7](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-24)
 
 ### ✨ New Features
