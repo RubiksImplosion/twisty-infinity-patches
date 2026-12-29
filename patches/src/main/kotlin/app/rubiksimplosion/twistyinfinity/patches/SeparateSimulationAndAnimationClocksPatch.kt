@@ -9,12 +9,28 @@ import app.morphe.patcher.patch.resourceFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+/*
+ * The game keeps two clocks for each cube group:
+ *
+ *   simulation time += dt * speed                (solves and rewards)
+ *   visual time     += dt * min(speed, 16.0)     (what is drawn)
+ *
+ * These patches lower the 16.0 limit to 1.0, so only visual time changes.
+ * Speeds below 1.0 are left as they are. The limit appears where the clocks are
+ * advanced AND where the draw code temporarily pushes them ahead by the leftover
+ * frame time. Both must change together, or cubes overshoot and snap back.
+ *
+ * Offsets are for the arm64-v8a libproto17_android.so of each listed version.
+ * The library's own instructions decide which table is used.
+ */
+
 private val TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY = Compatibility(
     name = "Twisty Infinity",
     packageName = "net.vasrakgames.twistyinfinity",
     apkFileType = ApkFileType.XAPK,
     appIconColor = 0xA1A37F,
     targets = listOf(
+        AppTarget(version = "0.7.0"),
         AppTarget(version = "0.6.1")
     )
 )
@@ -22,68 +38,123 @@ private val TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY = Compatibility(
 private const val ARM64_LIBRARY_DIRECTORY = "lib/arm64-v8a/"
 private const val ARM64_LIBRARY_PREFIX = "lib/arm64-v8a/libproto"
 
-/**
- * A native FMOV Dn, #16.0 instruction whose value is used as a visual-time
- * ceiling. The replacement changes only the immediate to 1.0; the destination
- * register and surrounding simulation-speed calculation remain untouched.
- *
- * Offsets are file offsets in the original 0.6.1 ARM64 library. This build's
- * .text section has matching virtual addresses and file offsets.
- */
-private data class VisualClockCapSite(
+private data class Instruction(
     val offset: Int,
-    val expectedInstruction: Int,
-    val replacementInstruction: Int,
-    val description: String
+    val expected: Int,
+    val replacement: Int
 )
 
-private val VISUAL_CLOCK_CAP_SITES = listOf(
-    // Core Sim_step_scaled callers and the app-wide visual-speed value.
-    VisualClockCapSite(0xA9F490, 0x1E661002, 0x1E6E1002, "App_update_sims cap path 1"),
-    VisualClockCapSite(0xA9FAD8, 0x1E661002, 0x1E6E1002, "App_update_sims cap path 2"),
-    VisualClockCapSite(0xAD11D8, 0x1E661002, 0x1E6E1002, "App_step_sims_alt cap"),
-    VisualClockCapSite(0xA9F394, 0x1E661002, 0x1E6E1002, "App visual-speed field"),
-
-    // Extended simulation and cube-family visual-time paths.
-    VisualClockCapSite(0xAC058C, 0x1E661002, 0x1E6E1002, "Collapse scene Sim_step_scaled cap"),
-    VisualClockCapSite(0xA83198, 0x1E661001, 0x1E6E1001, "Comet cap path 1"),
-    VisualClockCapSite(0xA831B8, 0x1E661001, 0x1E6E1001, "Comet cap path 2"),
-
-    // Five lib.rs:2228 update variants. Each has one initial and two local
-    // min(speed, 16.0) caps; all are reduced to min(speed, 1.0).
-    VisualClockCapSite(0xA9D904, 0x1E66100D, 0x1E6E100D, "Cube update variant 1 initial cap"),
-    VisualClockCapSite(0xA9DAE4, 0x1E661002, 0x1E6E1002, "Cube update variant 1 cap path 1"),
-    VisualClockCapSite(0xA9DC14, 0x1E661002, 0x1E6E1002, "Cube update variant 1 cap path 2"),
-
-    VisualClockCapSite(0xA9E528, 0x1E66100D, 0x1E6E100D, "Cube update variant 2 initial cap"),
-    VisualClockCapSite(0xA9E708, 0x1E661002, 0x1E6E1002, "Cube update variant 2 cap path 1"),
-    VisualClockCapSite(0xA9E838, 0x1E661002, 0x1E6E1002, "Cube update variant 2 cap path 2"),
-
-    VisualClockCapSite(0xAA0340, 0x1E66100C, 0x1E6E100C, "Cube update variant 3 initial cap"),
-    VisualClockCapSite(0xAA0520, 0x1E661002, 0x1E6E1002, "Cube update variant 3 cap path 1"),
-    VisualClockCapSite(0xAA0650, 0x1E661002, 0x1E6E1002, "Cube update variant 3 cap path 2"),
-
-    VisualClockCapSite(0xAA0F94, 0x1E66100D, 0x1E6E100D, "Cube update variant 4 initial cap"),
-    VisualClockCapSite(0xAA1170, 0x1E661002, 0x1E6E1002, "Cube update variant 4 cap path 1"),
-    VisualClockCapSite(0xAA12A0, 0x1E661002, 0x1E6E1002, "Cube update variant 4 cap path 2"),
-
-    VisualClockCapSite(0xAA1CC0, 0x1E66100D, 0x1E6E100D, "Cube update variant 5 initial cap"),
-    VisualClockCapSite(0xAA1EA8, 0x1E661002, 0x1E6E1002, "Cube update variant 5 cap path 1"),
-    VisualClockCapSite(0xAA1FD8, 0x1E661002, 0x1E6E1002, "Cube update variant 5 cap path 2"),
-
-    // Additional visual/draw parameter caps consumed by the render path.
-    VisualClockCapSite(0xA7801C, 0x1E661002, 0x1E6E1002, "Visual transform parameter cap"),
-    VisualClockCapSite(0xA8CE60, 0x1E661003, 0x1E6E1003, "Frame visual parameter cap"),
-    VisualClockCapSite(0xA93630, 0x1E661008, 0x1E6E1008, "Per-tier frame visual parameter cap"),
-    // Draw look-ahead: d9 contains 16.0 but is reused elsewhere in this frame loop.
-    // d11 was initialized to 1.0, so change only the FMINNM source register.
-    VisualClockCapSite(0xA94C90, 0x1E697800, 0x1E6B7800, "Frame draw look-ahead cap (d9 -> d11)")
+private data class GameBuild(
+    val version: String,
+    val instructions: List<Instruction>
 )
+
+// FMOV Dd, #16.0 becomes FMOV Dd, #1.0.
+private fun speedLimit(offset: Int, register: Int) = Instruction(
+    offset = offset,
+    expected = 0x1E661000 or register,
+    replacement = 0x1E6E1000 or register
+)
+
+// Where the register holding 16.0 is shared with other code, change the comparison
+// instead: FMINNM d0, d0, d9 becomes FMINNM d0, d0, d11 (d11 already holds 1.0).
+private fun sharedRegisterLimit(offset: Int) = Instruction(
+    offset = offset,
+    expected = 0x1E697800,
+    replacement = 0x1E6B7800
+)
+
+private val SPEED_LIMIT_BUILDS = listOf(
+    GameBuild(
+        version = "0.7.0",
+        instructions = listOf(
+            // Clock advance.
+            speedLimit(0xBBAD54, 2), speedLimit(0xA79CB4, 1), speedLimit(0xA79CD4, 1),
+            speedLimit(0xA94924, 2), speedLimit(0xA94A14, 2), speedLimit(0xA95070, 2),
+            speedLimit(0xB9FFDC, 2),
+            // Draw look-ahead, main screen (five compiled copies).
+            speedLimit(0xA92BC4, 13), speedLimit(0xA92DA4, 2), speedLimit(0xA92ED4, 2),
+            speedLimit(0xA937E8, 13), speedLimit(0xA939C8, 2), speedLimit(0xA93AF8, 2),
+            speedLimit(0xA958D8, 12), speedLimit(0xA95AB8, 2), speedLimit(0xA95BE8, 2),
+            speedLimit(0xA96764, 13), speedLimit(0xA96940, 2), speedLimit(0xA96A70, 2),
+            speedLimit(0xA97490, 13), speedLimit(0xA97678, 2), speedLimit(0xA977A8, 2),
+            // Draw look-ahead, singularity collapse scenes (new in 0.7.0).
+            speedLimit(0xB50C2C, 1), speedLimit(0xB50CDC, 1), speedLimit(0xB50D8C, 1), speedLimit(0xB50E3C, 1),
+            speedLimit(0xB50EEC, 1), speedLimit(0xB50F9C, 1), speedLimit(0xB5104C, 1), speedLimit(0xB51EB4, 1),
+            speedLimit(0xB51F64, 1), speedLimit(0xB52014, 1), speedLimit(0xB520C4, 1), speedLimit(0xB52174, 1),
+            speedLimit(0xB52224, 1), speedLimit(0xB522D4, 1), speedLimit(0xB527F0, 1), speedLimit(0xB528A0, 1),
+            speedLimit(0xB52950, 1), speedLimit(0xB52A00, 1), speedLimit(0xB52AB0, 1), speedLimit(0xB52B60, 1),
+            speedLimit(0xB52C10, 1), speedLimit(0xB530CC, 1), speedLimit(0xB5317C, 1), speedLimit(0xB5322C, 1),
+            speedLimit(0xB532DC, 1), speedLimit(0xB5338C, 1), speedLimit(0xB5343C, 1), speedLimit(0xB534EC, 1),
+            speedLimit(0xB53CC4, 12), speedLimit(0xB53DEC, 12), speedLimit(0xB53F08, 12), speedLimit(0xB54028, 1),
+            // Speed values handed to the renderer.
+            speedLimit(0xA6FBD0, 2), speedLimit(0xA8335C, 3), speedLimit(0xA88058, 8),
+            sharedRegisterLimit(0xA87CD4)
+        )
+    ),
+    GameBuild(
+        version = "0.6.1",
+        instructions = listOf(
+            // Clock advance.
+            speedLimit(0xA9F490, 2), speedLimit(0xA9FAD8, 2), speedLimit(0xAD11D8, 2),
+            speedLimit(0xA9F394, 2), speedLimit(0xAC058C, 2), speedLimit(0xA83198, 1),
+            speedLimit(0xA831B8, 1),
+            // Draw look-ahead (five compiled copies).
+            speedLimit(0xA9D904, 13), speedLimit(0xA9DAE4, 2), speedLimit(0xA9DC14, 2),
+            speedLimit(0xA9E528, 13), speedLimit(0xA9E708, 2), speedLimit(0xA9E838, 2),
+            speedLimit(0xAA0340, 12), speedLimit(0xAA0520, 2), speedLimit(0xAA0650, 2),
+            speedLimit(0xAA0F94, 13), speedLimit(0xAA1170, 2), speedLimit(0xAA12A0, 2),
+            speedLimit(0xAA1CC0, 13), speedLimit(0xAA1EA8, 2), speedLimit(0xAA1FD8, 2),
+            // Speed values handed to the renderer.
+            speedLimit(0xA7801C, 2), speedLimit(0xA8CE60, 3), speedLimit(0xA93630, 8),
+            sharedRegisterLimit(0xA94C90)
+        )
+    )
+)
+
+// STR d1, [x8, x21, LSL #3] becomes NOP: do not reset a cube's visual position
+// each time the simulation finishes a solve.
+private fun visualReset(offset: Int) = Instruction(
+    offset = offset,
+    expected = 0xFC357901.toInt(),
+    replacement = 0xD503201F.toInt()
+)
+
+private val VISUAL_RESET_BUILDS = listOf(
+    GameBuild("0.7.0", listOf(visualReset(0xC9BC44))),
+    GameBuild("0.6.1", listOf(visualReset(0xB211F0)))
+)
+
+/** Picks the build whose every instruction matches, then applies it. */
+private fun applyMatchingBuild(data: ByteArray, builds: List<GameBuild>): ByteArray {
+    val input = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)
+
+    fun matches(instruction: Instruction) =
+        instruction.offset >= 0 &&
+            instruction.offset + 4 <= data.size &&
+            input.getInt(instruction.offset) == instruction.expected
+
+    val build = builds.singleOrNull { it.instructions.all(::matches) }
+        ?: error(
+            "The native library does not match a supported version (" +
+                builds.joinToString { candidate ->
+                    candidate.version + ": " + candidate.instructions.count(::matches) +
+                        " of " + candidate.instructions.size + " instructions"
+                } +
+                "). It may be a different version or already patched."
+        )
+
+    val patched = data.copyOf()
+    val output = ByteBuffer.wrap(patched).order(ByteOrder.LITTLE_ENDIAN)
+    build.instructions.forEach { output.putInt(it.offset, it.replacement) }
+
+    return patched
+}
 
 @Suppress("unused")
 val separateSimulationAndAnimationClocks = patch(
     name = "Separate simulation and animation clocks (1x visual cap)",
-    description = "Preserves full simulation time while capping visual-time advancement at 1x across core, special-cube, and render update paths.",
+    description = "Preserves full simulation time while capping visual-time advancement at 1x across clock updates, main-screen and collapse-scene draw look-ahead, and renderer speed paths.",
     default = true
 ) {
     compatibleWith(TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY)
@@ -97,61 +168,9 @@ val separateSimulationAndAnimationClocks = patch(
         }
 
         val libraryFile = resourceFile(libraryPaths.single())
-        val original = libraryFile.readBytes()
-        val input = ByteBuffer.wrap(original).order(ByteOrder.LITTLE_ENDIAN)
-
-        check(VISUAL_CLOCK_CAP_SITES.map { it.offset }.distinct().size == VISUAL_CLOCK_CAP_SITES.size) {
-            "The visual clock patch contains duplicate instruction offsets."
-        }
-
-        // Preflight every site before changing any bytes. This prevents a partial
-        // patch if the native library is not the expected 0.6.1 ARM64 build.
-        VISUAL_CLOCK_CAP_SITES.forEach { site ->
-            check(site.offset >= 0 && site.offset + 4 <= original.size) {
-                "Visual clock site 0x${site.offset.toString(16)} is outside the native library."
-            }
-            check(input.getInt(site.offset) == site.expectedInstruction) {
-                "Unexpected instruction at 0x${site.offset.toString(16)} (${site.description}). " +
-                    "Expected 0x${site.expectedInstruction.toUInt().toString(16)}; " +
-                    "found 0x${input.getInt(site.offset).toUInt().toString(16)}. " +
-                    "The game library may have changed."
-            }
-            val immediateCapReplacement =
-                site.replacementInstruction == (site.expectedInstruction xor 0x00080000)
-            val drawLookAheadReplacement =
-                site.offset == 0xA94C90 &&
-                    site.expectedInstruction == 0x1E697800 &&
-                    site.replacementInstruction == 0x1E6B7800
-
-            check(immediateCapReplacement || drawLookAheadReplacement) {
-                "Invalid visual clock instruction substitution at 0x${site.offset.toString(16)}."
-            }
-        }
-
-        val patched = original.copyOf()
-        val output = ByteBuffer.wrap(patched).order(ByteOrder.LITTLE_ENDIAN)
-        VISUAL_CLOCK_CAP_SITES.forEach { site ->
-            output.putInt(site.offset, site.replacementInstruction)
-        }
-
-        libraryFile.writeBytes(patched)
+        libraryFile.writeBytes(applyMatchingBuild(libraryFile.readBytes(), SPEED_LIMIT_BUILDS))
     }
 }
-
-
-/*
- * Optional event-driven mode workaround. The original instruction rewrites the
- * visual phase offset on solve completion. Disabling that reset may prevent
- * rapid solve cycles from repeatedly snapping the displayed cube, but it can
- * also leave displayed colors behind the authoritative scramble state.
- * Keep disabled by default until separately tested on-device.
- */
-private val VISUAL_RESET_INSTRUCTION = VisualClockCapSite(
-    offset = 0xB211F0,
-    expectedInstruction = 0xFC357901.toInt(),
-    replacementInstruction = 0xD503201F.toInt(),
-    description = "Event-driven solve visual phase reset"
-)
 
 @Suppress("unused")
 val stopSolveAnimationResets = patch(
@@ -170,22 +189,6 @@ val stopSolveAnimationResets = patch(
         }
 
         val libraryFile = resourceFile(libraryPaths.single())
-        val original = libraryFile.readBytes()
-        val input = ByteBuffer.wrap(original).order(ByteOrder.LITTLE_ENDIAN)
-        val site = VISUAL_RESET_INSTRUCTION
-
-        check(site.offset + 4 <= original.size) {
-            "Visual reset site is outside the native library."
-        }
-        check(input.getInt(site.offset) == site.expectedInstruction) {
-            "Unexpected instruction at 0x${site.offset.toString(16)}. " +
-                "The game library may have changed or this patch was already applied."
-        }
-
-        val patched = original.copyOf()
-        ByteBuffer.wrap(patched).order(ByteOrder.LITTLE_ENDIAN)
-            .putInt(site.offset, site.replacementInstruction)
-
-        libraryFile.writeBytes(patched)
+        libraryFile.writeBytes(applyMatchingBuild(libraryFile.readBytes(), VISUAL_RESET_BUILDS))
     }
 }

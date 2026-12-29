@@ -12,6 +12,7 @@ private val TWISTY_INFINITY_COMPATIBILITY = Compatibility(
     apkFileType = ApkFileType.XAPK,
     appIconColor = 0xA1A37F,
     targets = listOf(
+        AppTarget(version = "0.7.0"),
         AppTarget(version = "0.6.1")
     )
 )
