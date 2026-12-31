@@ -30,6 +30,7 @@ private val TWISTY_INFINITY_CLOCK_SEPARATION_COMPATIBILITY = Compatibility(
     apkFileType = ApkFileType.XAPK,
     appIconColor = 0xA1A37F,
     targets = listOf(
+        AppTarget(version = "0.7.1"),
         AppTarget(version = "0.7.0"),
         AppTarget(version = "0.6.1")
     )
@@ -65,6 +66,33 @@ private fun sharedRegisterLimit(offset: Int) = Instruction(
 )
 
 private val SPEED_LIMIT_BUILDS = listOf(
+    GameBuild(
+        version = "0.7.1",
+        instructions = listOf(
+            // Clock advance.
+            speedLimit(0xA893A4, 1), speedLimit(0xA893C4, 1), speedLimit(0xAA61E4, 2),
+            speedLimit(0xAA62E0, 2), speedLimit(0xAA6928, 2), speedLimit(0xACAEF0, 2),
+            speedLimit(0xAD4010, 2),
+            // Draw look-ahead, main screen (five compiled copies).
+            speedLimit(0xAA4390, 13), speedLimit(0xAA4570, 2), speedLimit(0xAA46A0, 2),
+            speedLimit(0xAA4FB4, 13), speedLimit(0xAA5194, 2), speedLimit(0xAA52C4, 2),
+            speedLimit(0xAA7190, 12), speedLimit(0xAA7370, 2), speedLimit(0xAA74A0, 2),
+            speedLimit(0xAA80E8, 13), speedLimit(0xAA82C4, 2), speedLimit(0xAA83F4, 2),
+            speedLimit(0xAA8E14, 13), speedLimit(0xAA8FFC, 2), speedLimit(0xAA912C, 2),
+            // Draw look-ahead, singularity collapse scenes.
+            speedLimit(0xAF3118, 1), speedLimit(0xAF31C8, 1), speedLimit(0xAF3278, 1), speedLimit(0xAF3328, 1),
+            speedLimit(0xAF33D8, 1), speedLimit(0xAF3488, 1), speedLimit(0xAF3538, 1), speedLimit(0xAF43A0, 1),
+            speedLimit(0xAF4450, 1), speedLimit(0xAF4500, 1), speedLimit(0xAF45B0, 1), speedLimit(0xAF4660, 1),
+            speedLimit(0xAF4710, 1), speedLimit(0xAF47C0, 1), speedLimit(0xAF4CDC, 1), speedLimit(0xAF4D8C, 1),
+            speedLimit(0xAF4E3C, 1), speedLimit(0xAF4EEC, 1), speedLimit(0xAF4F9C, 1), speedLimit(0xAF504C, 1),
+            speedLimit(0xAF50FC, 1), speedLimit(0xAF55B8, 1), speedLimit(0xAF5668, 1), speedLimit(0xAF5718, 1),
+            speedLimit(0xAF57C8, 1), speedLimit(0xAF5878, 1), speedLimit(0xAF5928, 1), speedLimit(0xAF59D8, 1),
+            speedLimit(0xAF61A8, 12), speedLimit(0xAF62D0, 12), speedLimit(0xAF63EC, 12), speedLimit(0xAF650C, 1),
+            // Speed values handed to the renderer.
+            speedLimit(0xA7DFD0, 2), speedLimit(0xA92E60, 3), speedLimit(0xA9A140, 8),
+            sharedRegisterLimit(0xA99B28)
+        )
+    ),
     GameBuild(
         version = "0.7.0",
         instructions = listOf(
@@ -112,17 +140,18 @@ private val SPEED_LIMIT_BUILDS = listOf(
     )
 )
 
-// STR d1, [x8, x21, LSL #3] becomes NOP: do not reset a cube's visual position
-// each time the simulation finishes a solve.
-private fun visualReset(offset: Int) = Instruction(
+// STR d1, [x8, Xn, LSL #3] becomes NOP: do not reset a cube's visual position
+// each time the simulation finishes a solve. The index register differs by version.
+private fun visualReset(offset: Int, expected: Int) = Instruction(
     offset = offset,
-    expected = 0xFC357901.toInt(),
+    expected = expected,
     replacement = 0xD503201F.toInt()
 )
 
 private val VISUAL_RESET_BUILDS = listOf(
-    GameBuild("0.7.0", listOf(visualReset(0xC9BC44))),
-    GameBuild("0.6.1", listOf(visualReset(0xB211F0)))
+    GameBuild("0.7.1", listOf(visualReset(0xB05A98, 0xFC367901.toInt()))),
+    GameBuild("0.7.0", listOf(visualReset(0xC9BC44, 0xFC357901.toInt()))),
+    GameBuild("0.6.1", listOf(visualReset(0xB211F0, 0xFC357901.toInt())))
 )
 
 /** Picks the build whose every instruction matches, then applies it. */
