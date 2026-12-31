@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-29T05:15:33",
-  "description": "## [1.0.0-dev.8](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-29)\n\n### 🚀 Updated App Support\n\n* add Twisty Infinity 0.7.0 support ([67b37dc](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/67b37dcf008cf894c23f8efd77395d29498a29e8))",
-  "download_url": "https://github.com/RubiksImplosion/twisty-infinity-patches/releases/download/v1.0.0-dev.8/patches-1.0.0-dev.8.mpp",
+  "created_at": "2026-12-31T06:00:07",
+  "description": "## [1.0.0-dev.9](https://github.com/RubiksImplosion/twisty-infinity-patches/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-31)\n\n### 🚀 Updated App Support\n\n* Add Twisty Infinity 0.7.1 support ([c464633](https://github.com/RubiksImplosion/twisty-infinity-patches/commit/c464633950c2db67ff1434b318c99b756dc9c5dd))",
+  "download_url": "https://github.com/RubiksImplosion/twisty-infinity-patches/releases/download/v1.0.0-dev.9/patches-1.0.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.8"
+  "version": "1.0.0-dev.9"
 }
